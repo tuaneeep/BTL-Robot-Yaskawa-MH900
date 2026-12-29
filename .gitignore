@@ -1,0 +1,13 @@
+# Simulink cache / temporary files
+slprj/
+*.slxc
+*.asv
+*.autosave
+
+# CAD temporary / unused duplicate files
+MH900_CAD/test_parts/
+MH900_CAD/link3_parts/
+MH900_CAD/MH900 ROBOT.stp
+MH900_CAD/link1.stp
+MH900_CAD/link3.stp
+MH900_CAD/link3_main.stp
