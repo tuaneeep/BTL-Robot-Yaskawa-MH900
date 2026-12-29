@@ -7,7 +7,7 @@
 | STT | Họ và tên | MSSV | Nhiệm vụ được giao |
 | :---: | :--- | :---: | :--- |
 | 1 | **Nguyễn Thị Nhàn** | `20232591` | • **Phần 1:** Tìm hiểu tổng quan, ứng dụng, kết cấu cơ khí và thông số kỹ thuật Yaskawa MH900 (`MH900.pdf`).<br>• **Phần 2:** Xây dựng hệ trục & bảng D-H, tính toán Động học thuận (FK), lập trình [calc_FK_MH900.m](calc_FK_MH900.m) và giao diện [MH900_FK_App.m](MH900_FK_App.m). |
-| 2 | **Hoàng Mai Trang** | `20232596` | • **Phần 3:** Tính toán ma trận Jacobi hình học $J_H$, phân tích điểm kỳ dị, lập trình [calc_Jacobian_MH900.m](calc_Jacobian_MH900.m) và kiểm thử.<br>• **Phần 5:** Quy hoạch quỹ đạo đa thức bậc 3 trong không gian khớp, lập trình [calc_CubicTraj_MH900.m](calc_CubicTraj_MH900.m), xuất đồ thị và dữ liệu `.mat`.<br>• Tổng hợp, căn chỉnh định dạng báo cáo Word. |
+| 2 | **Hoàng Mai Trang** | `20232596` | • **Phần 3:** Tính toán ma trận Jacobi hình học $J_H$, phân tích điểm kỳ dị, lập trình [calc_Jacobian_MH900.m](calc_Jacobian_MH900.m) và kiểm thử.<br>• **Phần 5:** Quy hoạch quỹ đạo đa thức bậc 3 trong không gian khớp, lập trình [calc_CubicTraj_MH900.m](calc_CubicTraj_MH900.m), xuất đồ thị và dữ liệu `.mat`. |
 | 3 | **Đỗ Hữu Tuấn** *(Nhóm trưởng)* | `20232600` | • **Phần 4:** Giải bài toán Động học đảo vị trí (phương pháp phân ly Pieper), lập trình [calc_IK_MH900.m](calc_IK_MH900.m) và kiểm chứng sai số IK → FK.<br>• **Phần 6:** Xây dựng mô hình URDF & Simscape Multibody, gắn CAD 3D thật Yaskawa MH900, chạy mô phỏng động lực học ngược ([build_Simscape_MH900.m](build_Simscape_MH900.m), [attach_CAD_MH900.m](attach_CAD_MH900.m), [run_MH900_3D.m](run_MH900_3D.m)) và phân tích momen xoắn 6 khớp. |
 
 ---
