@@ -11,3 +11,20 @@ MH900_CAD/MH900 ROBOT.stp
 MH900_CAD/link1.stp
 MH900_CAD/link3.stp
 MH900_CAD/link3_main.stp
+
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.nav
+*.out
+*.run.xml
+*.snm
+*.synctex.gz
+*.toc
+*.vrb
+

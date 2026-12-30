@@ -1,0 +1,439 @@
+% !TeX program = lualatex
+% !BIB program = biber
+\documentclass[aspectratio=169,10pt]{beamer}
+
+%% ==============================================================================
+%% THEME: HUST Beamer (Mau do chinh thuc - color=red)
+%% Bien dich: LuaLaTeX -> Biber -> LuaLaTeX x 2
+%% ==============================================================================
+\usepackage[
+  color=red,
+  font=lato,
+  titlefont=avantgarde,
+  footerlogo=mark,
+  bar=thin,
+  titlepage=cover,
+  sectionpage=panel,
+  numbering=fraction,
+  progressbar=on,
+  headerright=off,
+  framebg=on,
+  footermeta=off,
+  dateaddress=off,
+  address={Hà Nội},
+  unit={TRƯỜNG ĐIỆN - ĐIỆN TỬ},
+  logolayout=3
+]{source/beamerthemeHUST}
+
+%% Goi mo rong hoc thuat (bo nicematrix de tuong thich MiKTeX 25.12)
+\def\hustnomathextra{1}
+\input{source/hust-setup}
+\usepackage{siunitx}
+
+%% Duong dan anh (giu ca assets/ cua theme HUST va figure/ cua de tai)
+\graphicspath{{assets/}{figure/}{../../figure/}{./}}
+
+%% Tai lieu tham khao (Biber)
+\usepackage[backend=biber,style=ieee,sorting=none]{biblatex}
+\addbibresource{refs_mh900.bib}
+
+%% Tuy chinh mau ten tac gia & co chu tieu de dong nhat cho tat ca slide
+\setbeamercolor{author}{fg=HUSTBlack}
+\setbeamerfont{frametitle}{series=\bfseries, size=\large}
+
+%% Thong tin de tai & nhom thuc hien (bo dong "Bao cao bai tap lon...", ten mau den)
+\title[Robot Yaskawa MH900 (6-DOF)]{{\bfseries Mô phỏng Động học, Quỹ đạo\\và Động lực học Robot Yaskawa MH900 (6-DOF)}}
+\subtitle{Nhóm 8 -- Mã lớp: 175763}
+\author[Nhóm 8]{\textcolor{HUSTBlack}{Nguyễn Thị Nhàn -- 20232591}\\ \textcolor{HUSTBlack}{Hoàng Mai Trang -- 20232596}\\ \textcolor{HUSTBlack}{Đỗ Hữu Tuấn -- 20232600}\\[4pt]\textcolor{HUSTBlack}{GVHD: PGS. TS. Nguyễn Phạm Thục Anh}}
+\institute{Trường Điện -- Điện tử,\\Đại học Bách khoa Hà Nội}
+\date{}
+
+\begin{document}
+
+%% ------------------------------------------------------------- Trang bia
+\hustsetup{slogantext={}}
+\begin{frame}[plain,noframenumbering]
+  \titlepage
+\end{frame}
+
+%% ------------------------------------------------------------- Muc luc
+\begin{frame}[noprogressbar]{Nội dung trình bày}
+  \tableofcontents[split=3,hideallsubsections]
+\end{frame}
+
+%% =============================================================
+%% PHAN I: MO DAU
+%% =============================================================
+\section[Mở đầu]{Mở đầu}
+
+\begin{frame}{Lý do chọn đề tài và mục tiêu}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      \footnotesize
+      \textbf{Lý do chọn đề tài:}
+      \begin{itemize}\setlength{\itemsep}{3pt}
+        \item Robot công nghiệp tải trọng lớn ngày càng phổ biến trong nâng hạ, hàn điểm và dây chuyền cơ khí nặng.
+        \item \textbf{Yaskawa MH900 (6-DOF)} có tải trọng tối đa \SI{900}{kg}, tầm với ngang \SI{4683}{mm} và khối lượng thân robot \SI{10000}{kg}\hustfootcite{yaskawa2021}.
+        \item Cần mô phỏng đầy đủ từ động học đến động lực học để kiểm chứng thiết kế và lựa chọn truyền động.
+      \end{itemize}
+      \vskip0.35em
+      \textbf{Mục tiêu chính của đề tài:}
+      \begin{hustsqlist}\footnotesize\setlength{\itemsep}{3pt}
+        \item Xây dựng bảng D-H và giải bài toán động học thuận (FK).
+        \item Lập ma trận Jacobi và giải động học đảo (IK) theo Pieper.
+        \item Quy hoạch quỹ đạo bậc 3 mượt và mô phỏng Simscape Multibody.
+      \end{hustsqlist}
+    \end{column}
+    \begin{column}{0.41\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.66\textheight,keepaspectratio]{P1_01_Robot_MH900_ThucTe.png}
+      \vskip0.25em
+      {\scriptsize\color{HUSTGrey}Hình 1.1: Robot công nghiệp Yaskawa MH900 (6-DOF)}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%% =============================================================
+%% PHAN II: TONG QUAN YASKAWA MH900
+%% =============================================================
+\section[Tổng quan]{Tổng quan Yaskawa MH900}
+
+\begin{frame}{Bản vẽ kích thước và kết cấu 6 khớp quay (6R)}
+  \begin{columns}[T]
+    \begin{column}{0.53\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.70\textheight,keepaspectratio]{P1_02_BanVe_KichThuoc.png}
+      \vskip0.2em
+      {\scriptsize\color{HUSTGrey}Hình 2.1: Bản vẽ kích thước tổng thể Yaskawa MH900 (đơn vị: mm)}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \footnotesize
+      \textbf{Kích thước động học chính (mm):}
+      \begin{itemize}\setlength{\itemsep}{2.5pt}
+        \item $d_1 = 1300$ mm: chiều cao đế đến khớp vai ($L$).
+        \item $a_1 = 500$ mm: độ lệch ngang từ trục $S$ đến trục $L$.
+        \item $a_2 = 1700$ mm: chiều dài tay dưới ($L \to U$).
+        \item $a_3 = 350$ mm: độ lệch vai trên tại khớp $U$.
+        \item $d_4 = 2480$ mm: chiều dài cẳng tay ($U \to B$).
+        \item $d_6 = 440$ mm: chiều dài cổ tay đến mặt bích ($T$).
+      \end{itemize}
+      \vskip0.3em
+      \begin{alertblock}{\footnotesize Đặc điểm cổ tay cầu}
+        \scriptsize Ba trục khớp cuối $R, B, T$ (J4, J5, J6) cắt nhau tại một điểm chung (\textbf{P-POINT}), cho phép tách riêng bài toán vị trí và hướng khi giải động học đảo\hustfootcite{craig2005}.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Thông số kỹ thuật các trục khớp}
+  \begin{columns}[T]
+    \begin{column}{0.58\textwidth}
+      \centering
+      \small
+      \renewcommand{\arraystretch}{1.25}
+      \begin{tabular}{c c c c c}
+        \toprule
+        \textbf{Khớp} & \textbf{Phạm vi ($^\circ$)} & \textbf{$v_{\max}$ ($^\circ$/s)} & \textbf{$M_{\text{cp}}$ (N$\cdot$m)} & \textbf{$J_{\text{cp}}$ (kg$\cdot$m$^2$)} \\
+        \midrule
+        J1 (S) & $[-165,\;+165]$ & $45$ & -- & -- \\
+        J2 (L) & $[-60,\;+100]$  & $30$ & -- & -- \\
+        J3 (U) & $[-130,\;+35]$  & $30$ & -- & -- \\
+        J4 (R) & $[-360,\;+360]$ & $36$ & $14\,700$ & $3\,000$ \\
+        J5 (B) & $[-120,\;+120]$ & $37$ & $14\,700$ & $3\,000$ \\
+        J6 (T) & $[-360,\;+360]$ & $70$ & $4\,900$  & $2\,200$ \\
+        \bottomrule
+      \end{tabular}
+      \vskip0.5em
+      \begin{itemize}\footnotesize\setlength{\itemsep}{3pt}
+        \item Độ lặp lại vị trí: $\pm\SI{0.5}{mm}$.
+        \item Tầm với dọc tối đa: \SI{6209}{mm}; tầm với ngang: \SI{4683}{mm}.
+        \item Nguồn cấp: 3 pha, \SI{208}{VAC}, công suất \SI{35}{kVA}.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.66\textheight,keepaspectratio]{P1_03_Bang_ThongSo.png}
+      \vskip0.2em
+      {\scriptsize\color{HUSTGrey}Hình 2.2: Trích dẫn bảng thông số gốc DS-924}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%% =============================================================
+%% PHAN III: DONG HOC & MA TRAN JACOBI
+%% =============================================================
+\section[Động học \& Jacobi]{Động học \& Ma trận Jacobi}
+
+\begin{frame}{Thiết lập hệ trục và bảng thông số Denavit--Hartenberg}
+  \begin{columns}[T]
+    \begin{column}{0.53\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{P2_02_SoDo_DH_Ghep3D.png}
+      \vskip0.2em
+      {\scriptsize\color{HUSTGrey}Hình 3.1: Gán hệ trục tọa độ trên bản vẽ và không gian 3D}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \centering
+      \small
+      \renewcommand{\arraystretch}{1.28}
+      \begin{tabular}{c c c c c}
+        \toprule
+        \textbf{Khâu} & $\theta_i$ & $d_i$ (mm) & $a_i$ (mm) & $\alpha_i$ \\
+        \midrule
+        1 & $q_1$ & $1300$ & $500$ & $-90^\circ$ \\
+        2 & $q_2 - 90^\circ$ & $0$ & $1700$ & $0^\circ$ \\
+        3 & $q_3$ & $0$ & $350$ & $-90^\circ$ \\
+        4 & $q_4$ & $2480$ & $0$ & $+90^\circ$ \\
+        5 & $q_5$ & $0$ & $0$ & $-90^\circ$ \\
+        6 & $q_6$ & $440$ & $0$ & $0^\circ$ \\
+        \bottomrule
+      \end{tabular}
+      \vskip0.5em
+      \begin{itemize}\footnotesize\setlength{\itemsep}{3pt}
+        \item Trục $z_{i-1}$ trùng với trục quay khớp $i$.
+        \item Giá trị góc $\theta_2 = q_2 - 90^\circ$ giúp tại tư thế gốc ($q = 0$) tay dưới dựng thẳng đứng đúng theo bản vẽ\hustfootcite{thucanh2026}.
+        \item Ba trục $z_3, z_4, z_5$ giao nhau tại P-POINT.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Động học thuận (FK) và giao diện kiểm chứng 3D}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.48\textheight,keepaspectratio]{P2_03_FK_App_Zero.png}
+      \vskip0.15em
+      {\scriptsize\color{HUSTGrey}Hình 3.2: Giao diện FK tại tư thế Zero ($q = 0^\circ$)}
+      \begin{block}{\scriptsize Kết quả giải tích tại $q = [0,0,0,0,0,0]^\circ$}
+        \scriptsize
+        $^0T_6$: $X = 3420$ mm, $Y = 0$ mm, $Z = 3350$ mm.\\
+        Kiểm tra: $X = a_1 + d_4 + d_6 = \mathbf{3420}$ mm; $Z = d_1 + a_2 + a_3 = \mathbf{3350}$ mm.
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.48\textheight,keepaspectratio]{P2_04_FK_App_BatKy.png}
+      \vskip0.15em
+      {\scriptsize\color{HUSTGrey}Hình 3.3: Giao diện FK tại cấu hình góc khớp bất kỳ}
+      \begin{itemize}\scriptsize\setlength{\itemsep}{2.5pt}
+        \item Phép nhân chuỗi: $^0T_6 = {}^0A_1 \cdot {}^1A_2 \cdot {}^2A_3 \cdot {}^3A_4 \cdot {}^4A_5 \cdot {}^5A_6$.
+        \item Ứng dụng \texttt{MH900\_FK\_App.m} cho phép kéo thanh trượt trong giới hạn datasheet và cập nhật trực tiếp $^0T_6$, Roll--Pitch--Yaw cùng khung dây 3D.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Ma trận Jacobi và phân tích điểm kỳ dị}
+  \begin{columns}[T]
+    \begin{column}{0.51\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.70\textheight,keepaspectratio]{P3_01_Jacobi_KetQua.png}
+      \vskip0.2em
+      {\scriptsize\color{HUSTGrey}Hình 3.4: Kết quả kiểm chứng Jacobi trong MATLAB}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \textbf{Công thức tổng quát (khớp quay):}
+      \[
+        \begin{bmatrix} v_E \\ \omega_E \end{bmatrix} = J(q)\,\dot{q}, \qquad
+        J_i = \begin{bmatrix} z_{i-1} \times (p_E - p_{i-1}) \\ z_{i-1} \end{bmatrix}
+      \]
+      \textbf{Kiểm chứng sai phân hữu hạn:}
+      \begin{itemize}\footnotesize\setlength{\itemsep}{3pt}
+        \item Sai số cực đại giữa giải tích và vi phân số: $2.71 \times 10^{-7}$.
+        \item Tại tư thế làm việc $[30,-20,-45,15,40,-60]^\circ$: $\det(J) = -1.0689 \times 10^9 \neq 0$ (khả nghịch tốt).
+      \end{itemize}
+      \begin{alertblock}{\footnotesize Điểm kỳ dị cổ tay ($q_5 = 0^\circ$)}
+        \scriptsize Tại tư thế Zero, $\det(J) \approx -6.40 \times 10^{-7} \approx 0$ do trục J4 và J6 thẳng hàng, mất 1 bậc tự do quay độc lập\hustfootcite{siciliano2009}.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Động học đảo (IK) theo phương pháp Pieper}
+  \begin{columns}[T]
+    \begin{column}{0.47\textwidth}
+      \textbf{Chiến lược tách 2 bước:}
+      \begin{hustsqlist}\footnotesize
+        \item \textbf{Tìm tâm cổ tay:} $p_w = p_E - d_6 \cdot z_6$.
+        \item \textbf{Giải vị trí ($q_1, q_2, q_3$):} Dùng hình học lượng giác $\rightarrow$ tối đa 4 nghiệm (Vai trước/sau $\times$ Khuỷu trên/dưới).
+        \item \textbf{Giải hướng ($q_4, q_5, q_6$):} Từ $^3R_6 = ({}^0R_3)^T \cdot {}^0R_6 \rightarrow$ 2 nghiệm lật cổ tay ($q_5$ và $-q_5$).
+      \end{hustsqlist}
+      \vskip0.4em
+      \textbf{Kết quả kiểm chứng khép kín:}
+      \begin{itemize}\footnotesize\setlength{\itemsep}{3pt}
+        \item Đầu vào thử: $[35,-25,-40,50,60,-80]^\circ$.
+        \item Tìm đủ \textbf{8 nghiệm hợp lệ} thỏa giới hạn khớp.
+        \item Sai số vị trí khi thay ngược vào FK: $\mathbf{0 \div 1.50 \times 10^{-12}}$ mm.
+        \item Sai số hướng ma trận quay: $\mathbf{3.04 \times 10^{-16} \div 1.32 \times 10^{-15}}$\hustfootcite{craig2005}.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.51\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.70\textheight,keepaspectratio]{P4_01_IK_KiemChung.png}
+      \vskip0.2em
+      {\scriptsize\color{HUSTGrey}Hình 3.5: Bảng 8 nghiệm động học đảo và sai số FK--IK}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%% =============================================================
+%% PHAN IV: QUY HOACH QUY DAO & SIMSCAPE
+%% =============================================================
+\section[Quỹ đạo \& Động lực học]{Quỹ đạo \& Động lực học Simscape}
+
+\begin{frame}{Quy hoạch quỹ đạo đa thức bậc 3 trong không gian khớp}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.69\textheight,keepaspectratio]{P5_01_QuyDao_q_qd_qdd.png}
+      \vskip0.2em
+      {\scriptsize\color{HUSTGrey}Hình 4.1: Đồ thị vị trí $q(t)$, vận tốc $\dot{q}(t)$ và gia tốc $\ddot{q}(t)$}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \textbf{Điều kiện biên ($t_0 = 0$, $t_f = 5$ s):}
+      \[
+        q(t) = a_0 + a_1 t + a_2 t^2 + a_3 t^3, \quad \dot{q}(0)=\dot{q}(t_f)=0
+      \]
+      \scriptsize
+      \begin{itemize}\setlength{\itemsep}{2pt}
+        \item Điểm A: $[-30, 35, -55, -180, 70, -150]^\circ$.
+        \item Điểm B: $[40, 25, -45, -160, 60, -225]^\circ$.
+      \end{itemize}
+      \vskip0.25em
+      \renewcommand{\arraystretch}{1.15}
+      \begin{tabular}{c c c c}
+        \toprule
+        \textbf{Khớp} & \textbf{$v_{\max}$ đạt ($^\circ$/s)} & \textbf{Giới hạn} & \textbf{KQ} \\
+        \midrule
+        J1 & $21.00$ & $45$ & Đạt \\
+        J2 & $3.00$  & $30$ & Đạt \\
+        J3 & $3.00$  & $30$ & Đạt \\
+        J4 & $6.00$  & $36$ & Đạt \\
+        J5 & $3.00$  & $37$ & Đạt \\
+        J6 & $22.50$ & $70$ & Đạt \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Quỹ đạo cong 3D trong không gian thao tác}
+  \begin{columns}[T]
+    \begin{column}{0.58\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{P5_02_QuyDao_3D_AB.png}
+      \vskip0.2em
+      {\scriptsize\color{HUSTGrey}Hình 4.2: Đường cong quỹ đạo đầu công tác từ A đến B}
+    \end{column}
+    \begin{column}{0.39\textwidth}
+      \textbf{Đặc điểm quỹ đạo A $\rightarrow$ B:}
+      \begin{itemize}\setlength{\itemsep}{6pt}
+        \item Thời gian chuyển động $t_f = \SI{5.0}{s}$, lấy mẫu với bước $\Delta t = \SI{0.01}{s}$.
+        \item Đường đi không gian là đường cong trơn do cả 6 khớp quay đồng thời.
+        \item Vận tốc tại điểm đầu A và điểm cuối B đều bằng $0$, giúp robot khởi động và dừng êm.
+        \item Gia tốc $\ddot{q}(t)$ biến thiên tuyến tính theo thời gian, giảm xung lực cơ khí.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Mô hình động lực học ngược trên Simscape Multibody}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.58\textheight,keepaspectratio]{P6_01_SoDo_Simulink.png}
+      \vskip0.2em
+      {\scriptsize\color{HUSTGrey}Hình 4.3: Sơ đồ mô phỏng \texttt{MH900\_Dynamics.slx}}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \textbf{Thiết lập bài toán Inverse Dynamics:}
+      \begin{itemize}\footnotesize\setlength{\itemsep}{3pt}
+        \item Tổng khối lượng mô hình: \textbf{\SI{10000}{kg}} (đế \SI{2500}{kg}, khâu 1: \SI{2200}{kg}, khâu 2: \SI{2300}{kg}, khâu 3: \SI{1200}{kg}, khâu 4: \SI{1300}{kg}, khâu 5: \SI{350}{kg}, khâu 6: \SI{150}{kg}).
+        \item 6 khớp \texttt{Revolute Joint} đặt ở chế độ: \textit{Motion = Provided by Input}, \textit{Torque = Automatically Computed}\hustfootcite{mathworks2023}.
+        \item Bộ lọc tín hiệu: \textit{Second-order filtering} giúp tính đạo hàm $\dot{q}, \ddot{q}$ ổn định.
+      \end{itemize}
+      \vskip0.3em
+      \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+          \centering
+          \includegraphics[width=\textwidth,height=0.25\textheight,keepaspectratio]{P6_02_Robot3D_AB_t0.png}\\
+          {\tiny\color{HUSTGrey}Vị trí A ($t = 0$ s)}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+          \centering
+          \includegraphics[width=\textwidth,height=0.25\textheight,keepaspectratio]{P6_02_Robot3D_AB_t5.png}\\
+          {\tiny\color{HUSTGrey}Vị trí B ($t = 5$ s)}
+        \end{column}
+      \end{columns}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Kết quả mô-men xoắn động lực học $\tau(t)$}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{P6_03_DoThi_MomenXoan_tau.png}
+      \vskip0.2em
+      {\scriptsize\color{HUSTGrey}Hình 4.4: Biến thiên mô-men xoắn tại 6 khớp trong 5 giây}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \footnotesize
+      \renewcommand{\arraystretch}{1.12}
+      \begin{tabular}{c c c c}
+        \toprule
+        \textbf{Khớp} & $\max|\tau|$ (N$\cdot$m) & \textbf{DS-924} & \textbf{KL} \\
+        \midrule
+        J1 (S) & $5\,620.87$  & -- & -- \\
+        J2 (L) & $63\,753.15$ & -- & -- \\
+        J3 (U) & $24\,162.88$ & -- & -- \\
+        J4 (R) & $77.57$      & $14\,700$ & Đạt \\
+        J5 (B) & $54.54$      & $14\,700$ & Đạt \\
+        J6 (T) & $0.04$       & $4\,900$  & Đạt \\
+        \bottomrule
+      \end{tabular}
+      \vskip0.35em
+      \textbf{Nhận xét vật lý:}
+      \begin{itemize}\scriptsize\setlength{\itemsep}{2.5pt}
+        \item \textbf{J2 (L) chịu tải lớn nhất} ($\approx\SI{63.8}{kN\cdot m}$) do nâng toàn bộ các khâu phía trên với cánh tay đòn lớn.
+        \item \textbf{J1 (S)} chủ yếu chịu mô-men quán tính quay ngang khi tăng/giảm tốc.
+        \item Ba khớp cổ tay J4--J6 nằm rất xa ngưỡng giới hạn (chưa gắn tải \SI{900}{kg}).
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%% =============================================================
+%% PHAN V: KET LUAN
+%% =============================================================
+\section[Kết luận]{Kết luận}
+
+\begin{frame}{Kết luận}
+  \begin{block}{Các kết quả chính đạt được}
+    \begin{itemize}\setlength{\itemsep}{8pt}
+      \item Thiết lập chính xác hệ trục tọa độ và bảng thông số D-H cho robot 6 bậc tự do Yaskawa MH900 dựa trên bản vẽ kích thước chính hãng DS-924.
+      \item Xây dựng hoàn chỉnh bộ công cụ tính toán động học trên MATLAB: động học thuận (kèm ứng dụng mô phỏng 3D tương tác), ma trận Jacobi (sai số kiểm chứng $2.71 \times 10^{-7}$) và phân tích điểm kỳ dị cổ tay.
+      \item Giải thành công bài toán động học đảo theo phương pháp Pieper, tìm đủ \textbf{8 nghiệm hợp lệ} với sai số vị trí dưới $1.50 \times 10^{-12}$ mm và sai số hướng cỡ $10^{-15}$.
+      \item Quy hoạch quỹ đạo đa thức bậc 3 mượt từ A đến B trong $5$ s, thỏa mãn toàn bộ giới hạn vận tốc của 6 khớp.
+      \item Xây dựng và mô phỏng thành công bài toán động lực học ngược trên Simscape Multibody với mô hình CAD 3D trực quan, đánh giá được mô-men xoắn cực đại tại từng khớp.
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+%% =============================================================
+%% TAI LIEU THAM KHAO
+%% =============================================================
+\begin{hustreferencesframe}[from=1, to=5]
+\end{hustreferencesframe}
+
+%% =============================================================
+%% SLIDE KET THUC
+%% =============================================================
+\begin{hustdarkframe}
+  \centering
+  \vspace*{0.24\paperheight}
+  {\Huge\bfseries\color{white} CẢM ƠN CÔ VÀ CÁC BẠN\\ĐÃ LẮNG NGHE!\par}
+\end{hustdarkframe}
+
+\end{document}

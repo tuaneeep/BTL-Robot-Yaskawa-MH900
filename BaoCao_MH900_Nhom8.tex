@@ -1,0 +1,897 @@
+% !TeX program = xelatex
+\RequirePackage{fix-cm}
+\documentclass[12pt, a4paper, twoside]{article}
+\usepackage[a4paper, top=2.5cm, bottom=2.5cm, inner=3.5cm, outer=2cm]{geometry}
+\usepackage{graphicx}
+\graphicspath{{figure/}{./}}
+\usepackage{fontspec}
+\usepackage[english, vietnamese]{babel}
+\babelfont{rm}{TeX Gyre Termes}
+\babelfont{tt}[Scale=MatchLowercase]{TeX Gyre Cursor}
+% Hien thi ten file/tu khoa \texttt{...} bang font thuong trong o xam nhat (giong GitHub/Notion)
+\let\oldtexttt\texttt
+\renewcommand{\texttt}[1]{%
+    \begingroup
+    \setlength{\fboxsep}{1.6pt}%
+    \colorbox{gray!12}{\textrm{#1}}%
+    \endgroup
+}
+\usepackage{fontsize}
+\changefontsize[18pt]{13pt}
+\usepackage{enumitem}
+\setlist[itemize]{label=-}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage{titlesec}
+\usepackage{titletoc}
+\usepackage{caption}
+\usepackage{chngcntr}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage{hyperref}
+
+% Lưu lại lề đảo cho trang chẵn, tạm ép phần trước Chương 1 dùng lề bình thường (trái 3.5cm, phải 2cm)
+\newlength{\savedevensidemargin}
+\setlength{\savedevensidemargin}{\evensidemargin}
+\setlength{\evensidemargin}{\oddsidemargin}
+
+% Lệnh chèn 1 trang trắng phía sau (phục vụ in 1 mặt ở phần đầu) mà vẫn giữ liên tục số trang La Mã
+\newcommand{\blankpage}{%
+    \clearpage
+    \thispagestyle{empty}%
+    \hypersetup{pageanchor=false}%
+    \mbox{}%
+    \addtocounter{page}{-1}%
+    \clearpage
+    \hypersetup{pageanchor=true}%
+}
+
+% Giãn khoảng cách từ linh hoạt để tránh tràn lề phải với từ dài/từ khóa kỹ thuật
+\emergencystretch=1.5em
+
+% Không thụt lề đầu dòng ở mọi đoạn văn và tạo khoảng cách nhẹ giữa các đoạn
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=black,
+    urlcolor=blue!70!black,
+    pdftitle={Bao cao BTL Robot Cong nghiep - Yaskawa MH900},
+    pdfauthor={Nhom 8}
+}
+
+% Đánh số hình vẽ, bảng biểu và phương trình theo từng chương
+\counterwithin{figure}{section}
+\counterwithin{table}{section}
+\counterwithin{equation}{section}
+
+% Định dạng tiêu đề Chương trong nội dung
+\titleformat{\section}[block]
+  {\centering\Large\bfseries}
+  {CHƯƠNG \thesection.\ }
+  {0pt}
+  {\MakeUppercase}
+\titlespacing*{\section}{0pt}{12pt}{14pt}
+
+% Định dạng Mục lục: chừa lề phải 2.5em để số trang không bao giờ bị nhảy xuống dòng
+\contentsmargin{2.5em}
+\titlecontents{section}
+  [0em]
+  {\addvspace{6pt}\bfseries}
+  {CHƯƠNG \thecontentslabel.\ }
+  {}
+  {\titlerule*[0.5pc]{.}\contentspage}
+
+\titleformat{\subsection}[block]
+  {\large\bfseries}
+  {\thesubsection\ }
+  {0pt}
+  {}
+\titlespacing*{\subsection}{0pt}{10pt}{6pt}
+
+\titleformat{\subsubsection}[block]
+  {\normalsize\bfseries}
+  {\thesubsubsection\ }
+  {0pt}
+  {}
+\titlespacing*{\subsubsection}{0pt}{8pt}{4pt}
+
+% Định dạng chú thích Hình và Bảng
+\captionsetup[figure]{labelsep=period, font=it}
+\captionsetup[table]{labelsep=period, font=bf}
+
+% Định dạng khối hiển thị mã nguồn MATLAB
+\lstset{
+    language=Matlab,
+    basicstyle=\ttfamily\fontsize{9.2pt}{12pt}\selectfont,
+    keywordstyle=\color{blue!75!black},
+    commentstyle=\color{green!45!black}\itshape,
+    stringstyle=\color{red!65!black},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    stepnumber=1,
+    numbersep=8pt,
+    backgroundcolor=\color{gray!6},
+    frame=single,
+    rulecolor=\color{gray!40},
+    breaklines=true,
+    breakatwhitespace=true,
+    tabsize=2,
+    showstringspaces=false,
+    extendedchars=true
+}
+
+% Việt hóa tên các danh mục tự động
+\addto\captionsvietnamese{%
+    \renewcommand{\contentsname}{MỤC LỤC}%
+    \renewcommand{\listfigurename}{DANH MỤC HÌNH VẼ}%
+    \renewcommand{\listtablename}{DANH MỤC BẢNG BIỂU}%
+    \renewcommand{\figurename}{Hình}%
+    \renewcommand{\tablename}{Bảng}%
+    \renewcommand{\refname}{TÀI LIỆU THAM KHẢO}%
+}
+\raggedbottom
+\begin{document}
+
+% ==================== TRANG BÌA ====================
+\begin{titlepage}
+    % Vẽ khung viền đôi cho trang bìa
+    \begin{tikzpicture}[remember picture, overlay]
+        \draw[line width=2pt]
+            ($(current page.north west) + (2.5cm, -1.8cm)$)
+            rectangle
+            ($(current page.south east) + (-1.5cm, 1.8cm)$);
+        \draw[line width=0.6pt]
+            ($(current page.north west) + (2.65cm, -1.95cm)$)
+            rectangle
+            ($(current page.south east) + (-1.65cm, 1.95cm)$);
+    \end{tikzpicture}
+    \centering
+    {\large \textbf{ĐẠI HỌC BÁCH KHOA HÀ NỘI}}\\[0.2cm]
+    {\large \textbf{TRƯỜNG ĐIỆN – ĐIỆN TỬ}}\\[0.4cm]
+    \includegraphics[width=2.2cm]{logo_hust.png}\\[0.8cm]
+
+    {\Large \textbf{BÁO CÁO BÀI TẬP LỚN}}\\[0.3cm]
+    {\Large \textbf{HỌC PHẦN: ROBOT CÔNG NGHIỆP}}\\[1.3cm]
+
+    {\huge \textbf{ĐỀ TÀI:}}\\[0.5cm]
+    {\LARGE \textbf{MÔ PHỎNG ĐỘNG HỌC, QUY HOẠCH QUỸ ĐẠO VÀ PHÂN TÍCH ĐỘNG LỰC HỌC ROBOT CÔNG NGHIỆP YASKAWA MH900 (6-DOF)}}\\[1.8cm]
+
+    \begin{flushleft}
+        \hspace{0.8cm}
+        \begin{tabular}{ll}
+            \textbf{Giảng viên hướng dẫn:} & PGS. TS. Nguyễn Phạm Thục Anh \\[0.35cm]
+            \textbf{Nhóm thực hiện:}       & Nhóm 8 \\[0.2cm]
+            \textbf{Sinh viên thực hiện:}  & Nguyễn Thị Nhàn -- 20232591 \\
+                                           & Hoàng Mai Trang -- 20232596 \\
+                                           & Đỗ Hữu Tuấn -- 20232600 \\[0.35cm]
+        \end{tabular}
+    \end{flushleft}
+
+    \vfill
+    {\large \textbf{Hà Nội, 12/2026}}
+\end{titlepage}
+
+% Trang trắng sau trang bìa
+\thispagestyle{empty}
+\hypersetup{pageanchor=false}
+\mbox{}
+\clearpage
+\hypersetup{pageanchor=true}
+
+% ==================== LỜI CẢM ƠN ====================
+\thispagestyle{empty}
+\section*{LỜI CẢM ƠN}
+
+Trong suốt quá trình học tập học phần Robot Công nghiệp và thực hiện đề tài mô phỏng động học, quy hoạch quỹ đạo và động lực học robot công nghiệp Yaskawa MH900 (6 bậc tự do), nhóm chúng em đã nhận được sự hướng dẫn tận tình cùng những kiến thức nền tảng quý báu từ cô. Những kiến thức về phép biến đổi tọa độ, phương pháp Denavit–Hartenberg, ma trận Jacobi, động học ngược, quy hoạch quỹ đạo và mô phỏng động lực học trên MATLAB/Simscape Multibody là cơ sở cốt lõi giúp nhóm hoàn thiện mô hình và quyển báo cáo này.
+
+Nhóm chúng em xin gửi lời cảm ơn chân thành tới PGS. TS. Nguyễn Phạm Thục Anh đã truyền đạt kiến thức và định hướng phương pháp tiếp cận bài toán một cách khoa học, chặt chẽ. Do thời gian thực hiện và kinh nghiệm thực tiễn còn hạn chế, báo cáo khó tránh khỏi những thiếu sót nhất định. Nhóm chúng em rất mong nhận được những ý kiến đóng góp của cô để hoàn thiện hơn nữa kiến thức chuyên môn của mình.
+
+\begin{flushright}
+    \textit{Nhóm chúng em xin chân thành cảm ơn!}
+\end{flushright}
+
+\blankpage
+
+% ==================== TÓM TẮT ĐỀ TÀI ====================
+\pagenumbering{roman}
+\setcounter{page}{1}
+\section*{TÓM TẮT ĐỀ TÀI}
+\addcontentsline{toc}{section}{TÓM TẮT ĐỀ TÀI}
+
+Đề tài tập trung nghiên cứu, tính toán và mô phỏng hoàn chỉnh robot công nghiệp nối tiếp 6 bậc tự do tải trọng nặng Yaskawa Motoman MH900 (6-DOF) trên phần mềm MATLAB R2023a, Simulink và công cụ Simscape Multibody. Các nội dung chính bao gồm: phân tích kết cấu cơ khí và thông số kỹ thuật từ tài liệu chính hãng; xây dựng hệ trục tọa độ và bảng tham số Denavit–Hartenberg (D-H) chuẩn để giải bài toán động học thuận vị trí kết hợp thiết kế giao diện đồ họa (App) trực quan trên MATLAB; thiết lập ma trận Jacobi hình học $J_H$ ($6\times 6$) để tính toán vận tốc khâu thao tác cuối và khảo sát điểm kỳ dị; giải bài toán động học đảo vị trí bằng phương pháp phân ly biến Pieper và kiểm chứng chéo với động học thuận.
+
+Trên cơ sở các nghiệm động học đảo hợp lệ, nhóm tiến hành thiết kế quỹ đạo chuyển động điểm--điểm (PTP) trong không gian khớp sử dụng đa thức bậc 3 với thời gian thực hiện $t_f = 5.0\text{ s}$, đảm bảo vận tốc đầu--cuối bằng $0$ và không vượt giới hạn tốc độ khớp của nhà sản xuất. Cuối cùng, nhóm xây dựng mô hình động lực học từ tệp mô tả robot \texttt{MH900\_Group8.urdf}, tích hợp hình học 3D CAD thực tế của Yaskawa MH900 trong Simscape Multibody và giải bài toán động lực học ngược nhằm xác định mô-men xoắn cực đại cần cấp cho từng động cơ khớp. Kết quả mô phỏng cho thấy sai số kiểm chứng IK$\rightarrow$FK đạt cỡ $10^{-12}\text{ mm}$ (vị trí) và $10^{-15}$ (hướng), các khớp cổ tay đều hoạt động an toàn dưới giới hạn cho phép của nhà sản xuất.
+
+\blankpage
+
+% ==================== BẢNG PHÂN CÔNG CÔNG VIỆC ====================
+\section*{BẢNG PHÂN CÔNG CÔNG VIỆC}
+
+\begin{table}[H]
+    \centering
+    \label{tab:phan_cong}
+    \begin{tabularx}{\textwidth}{c l c >{\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{STT} & \textbf{Họ và tên} & \textbf{MSSV} & \textbf{Nhiệm vụ được giao} \\
+        \midrule
+        1 & Nguyễn Thị Nhàn & 20232591 & \textbf{Phần 1:} Tổng quan, ứng dụng, kết cấu cơ khí và thông số kỹ thuật Yaskawa MH900.\newline \textbf{Phần 2:} Xây dựng hệ trục \& bảng D-H, tính toán Động học thuận (FK), lập trình \texttt{calc\_FK\_MH900.m} và giao diện \texttt{MH900\_FK\_App.m}. \\
+        2 & Hoàng Mai Trang & 20232596 & \textbf{Phần 3:} Tính toán ma trận Jacobi hình học $J_H$, phân tích điểm kỳ dị, lập trình \texttt{calc\_Jacobian\_MH900.m} và kiểm thử.\newline \textbf{Phần 5:} Quy hoạch quỹ đạo đa thức bậc 3, lập trình \texttt{calc\_CubicTraj\_MH900.m}, xuất đồ thị và dữ liệu \texttt{.mat}; tổng hợp định dạng báo cáo. \\
+        3 & Đỗ Hữu Tuấn & 20232600 & \textbf{Phần 4:} Giải bài toán Động học đảo vị trí (phương pháp phân ly Pieper), lập trình \texttt{calc\_IK\_MH900.m} và kiểm chứng sai số IK$\rightarrow$FK.\newline \textbf{Phần 6:} Xây dựng mô hình URDF \& Simscape Multibody, gắn CAD 3D thật, chạy mô phỏng động lực học ngược và phân tích mô-men xoắn 6 khớp. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\blankpage
+
+% ==================== MỤC LỤC & DANH MỤC ====================
+\tableofcontents
+\clearpage
+
+\listoffigures
+\addcontentsline{toc}{section}{DANH MỤC HÌNH VẼ}
+\blankpage
+
+\listoftables
+\addcontentsline{toc}{section}{DANH MỤC BẢNG BIỂU}
+\blankpage
+
+\section*{DANH MỤC KÝ HIỆU VÀ CHỮ VIẾT TẮT}
+\addcontentsline{toc}{section}{DANH MỤC KÝ HIỆU VÀ CHỮ VIẾT TẮT}
+
+\begin{center}
+    \begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}X l}
+        \toprule
+        \textbf{Ký hiệu / Viết tắt} & \textbf{Ý nghĩa đầy đủ} & \textbf{Đơn vị} \\
+        \midrule
+        \textbf{DOF} & Degree of Freedom (Số bậc tự do) & --- \\
+        \textbf{D-H} & Denavit–Hartenberg (Quy tắc đặt hệ trục tọa độ) & --- \\
+        \textbf{FK} & Forward Kinematics (Động học thuận vị trí) & --- \\
+        \textbf{IK} & Inverse Kinematics (Động học đảo vị trí) & --- \\
+        \textbf{PTP} & Point-to-Point (Chuyển động điểm--điểm) & --- \\
+        \textbf{URDF} & Unified Robot Description Format & --- \\
+        \textbf{EE} & End-Effector (Khâu thao tác cuối / Mặt bích công cụ) & --- \\
+        $q_i$ & Biến góc khớp thứ $i$ ($i = 1 \dots 6$) & $^{\circ}$ hoặc $\text{rad}$ \\
+        $\dot{q}_i,\ \ddot{q}_i$ & Vận tốc góc và gia tốc góc khớp thứ $i$ & $^{\circ}/\text{s},\ ^{\circ}/\text{s}^2$ \\
+        $a_i,\ d_i,\ \alpha_i,\ \theta_i$ & Bốn tham số hình học Denavit–Hartenberg & $\text{mm},\ \text{rad}$ \\
+        $^0T_6$ & Ma trận biến đổi thuần nhất từ hệ $\{0\}$ đến hệ $\{6\}$ & --- \\
+        $R,\ p$ & Ma trận quay ($3\times 3$) và vector vị trí ($3\times 1$) & $-,\ \text{mm}$ \\
+        $J_H$ & Ma trận Jacobi hình học ($6\times 6$) & --- \\
+        $p_w$ & Tọa độ tâm cổ tay cầu (P-POINT) & $\text{mm}$ \\
+        $\tau_i$ & Mô-men xoắn động cơ tại khớp thứ $i$ & $\text{N}\cdot\text{m}$ \\
+        \bottomrule
+    \end{tabularx}
+\end{center}
+
+\blankpage
+
+% ==================== MỞ ĐẦU ====================
+\section*{MỞ ĐẦU}
+\addcontentsline{toc}{section}{MỞ ĐẦU}
+
+\subsection*{1. Lý do chọn đề tài}
+Trong các dây chuyền sản xuất công nghiệp hiện đại như công nghiệp ô tô, đúc kim loại, cơ khí nặng và xếp dỡ pallet tải trọng lớn, robot công nghiệp đóng vai trò then chốt giúp nâng cao năng suất, đảm bảo độ chính xác lặp lại và thay thế con người trong các môi trường làm việc nặng nhọc, nguy hiểm. Yaskawa Motoman MH900 là dòng tay máy công nghiệp 6 bậc tự do cỡ lớn với tải trọng nâng tối đa lên đến $900\text{ kg}$ và tầm với ngang $4683\text{ mm}$, rất tiêu biểu cho cấu trúc tay máy nối tiếp có cổ tay cầu 3 trục đồng quy. Việc nghiên cứu, tính toán động học, quy hoạch quỹ đạo và mô phỏng động lực học cho MH900 giúp củng cố toàn diện kiến thức học phần Robot Công nghiệp từ lý thuyết toán học đến ứng dụng công cụ mô phỏng hiện đại.
+
+\subsection*{2. Mục tiêu của đề tài}
+\begin{itemize}
+    \item Tìm hiểu tổng quan, ứng dụng thực tiễn, kết cấu cơ khí và thông số kỹ thuật của robot Yaskawa MH900.
+    \item Thiết lập bảng D-H chuẩn, tính toán động học thuận vị trí và xây dựng giao diện phần mềm trực quan trên MATLAB để nhập góc khớp và hiển thị kết quả.
+    \item Tính toán ma trận Jacobi hình học $J_H$ ($6\times 6$), xác định vận tốc khâu cuối và khảo sát cấu hình kỳ dị.
+    \item Giải bài toán động học đảo vị trí bằng phương pháp phân ly biến Pieper và kiểm chứng sai số quay ngược về động học thuận.
+    \item Quy hoạch quỹ đạo chuyển động bậc 3 trong không gian khớp giữa hai điểm làm việc, kiểm tra giới hạn vận tốc và xuất dữ liệu sang Simscape.
+    \item Xây dựng mô hình động lực học trên công cụ Simscape Multibody tích hợp CAD 3D thật, chạy mô phỏng động lực học ngược để phân tích mô-men xoắn 6 khớp.
+\end{itemize}
+
+\subsection*{3. Bố cục báo cáo}
+Ngoài phần Mở đầu, Kết luận và Tài liệu tham khảo, nội dung chính của báo cáo được tổ chức thành 6 chương tương ứng với 6 yêu cầu của đề bài:
+\begin{itemize}
+    \item \textbf{Chương 1:} Tổng quan về robot Yaskawa MH900.
+    \item \textbf{Chương 2:} Động học thuận vị trí và giao diện mô phỏng.
+    \item \textbf{Chương 3:} Ma trận Jacobi hình học.
+    \item \textbf{Chương 4:} Động học đảo vị trí.
+    \item \textbf{Chương 5:} Quy hoạch quỹ đạo đa thức bậc 3.
+    \item \textbf{Chương 6:} Mô phỏng động lực học trên Simscape Multibody.
+\end{itemize}
+
+\clearpage
+
+% ==================== CHƯƠNG 1 ====================
+\setlength{\evensidemargin}{\savedevensidemargin}
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\section{TỔNG QUAN VỀ ROBOT YASKAWA MH900}
+
+\subsection{Giới thiệu chung và ứng dụng}
+Yaskawa Motoman MH900 là dòng robot công nghiệp 6 trục tải trọng siêu nặng thuộc dòng MH (\textit{Material Handling}) của hãng Yaskawa Electric Corporation \cite{yaskawa2021}. Robot sử dụng bộ điều khiển \textbf{DX200} tuân thủ tiêu chuẩn an toàn ANSI/RIA R15.06-2012, đạt cấp bảo vệ cổ tay \textbf{IP67} và thân máy \textbf{IP30}, phù hợp làm việc trong môi trường công nghiệp khắc nghiệt (bụi, dầu, phoi kim loại).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.78\textwidth]{P1_01_Robot_MH900_ThucTe.png}
+    \caption{Robot công nghiệp Yaskawa Motoman MH900 \cite{yaskawa2021}}
+    \label{fig:mh900_thuc_te}
+\end{figure}
+
+Nhờ khả năng mang tải lớn ($900\text{ kg}$), tầm với rộng và mô-men cho phép ở cổ tay cao, MH900 được ứng dụng rộng rãi trong:
+\begin{itemize}
+    \item Nâng, gắp và vận chuyển các chi tiết cơ khí hạng nặng như khung gầm ô tô, tấm kim loại khổ lớn, vật đúc, kết cấu hàn.
+    \item Phục vụ cấp/lấy phôi tự động cho các máy gia công CNC công suất lớn (\textit{machine tending}), giảm sai số và tăng độ tin cậy dây chuyền.
+    \item Ứng dụng không cần đồ gá (\textit{jigless}), nơi robot giữ cố định phôi lớn để robot khác thực hiện hàn/gia công hoặc hai robot phối hợp nâng cùng một chi tiết.
+    \item Xếp dỡ hàng hóa nặng theo pallet (gạch, vật liệu xây dựng, thiết bị nông nghiệp).
+\end{itemize}
+
+\subsection{Kết cấu cơ khí}
+Yaskawa MH900 có cấu trúc chuỗi động học hở gồm 7 khâu (từ đế cố định \texttt{Link 0} đến mặt bích công cụ \texttt{Link 6}) liên kết bằng 6 khớp quay (\textbf{6R}):
+\begin{itemize}
+    \item \textbf{Trục S (Khớp 1 -- Swivel Base):} Xoay toàn bộ thân trên quanh trục thẳng đứng $Z_0$.
+    \item \textbf{Trục L (Khớp 2 -- Lower Arm):} Cánh tay dưới nâng/hạ vai; trên thực tế hãng tích hợp cơ cấu thanh liên kết song song (\textit{parallel-link}) và xi-lanh cân bằng lò xo để tăng độ cứng vững và giảm tải mô-men cho động cơ.
+    \item \textbf{Trục U (Khớp 3 -- Upper Arm):} Cánh tay trên gập/duỗi khuỷu tay.
+    \item \textbf{Cụm cổ tay cầu 3 trục R--B--T (Khớp 4, 5, 6):} Ba trục xoay cẳng tay (\textit{Arm Roll}), gập cổ tay (\textit{Wrist Bend}) và xoay mặt bích (\textit{Tool Flange}) giao nhau tại đúng một điểm duy nhất gọi là \textbf{P-POINT}. Cấu trúc này cho phép phân ly hoàn toàn bài toán vị trí và bài toán hướng khi giải động học đảo.
+\end{itemize}
+
+\subsection{Kích thước và thông số kỹ thuật}
+Bản vẽ kích thước, phạm vi vùng làm việc và bảng thông số kỹ thuật trích từ tài liệu hãng \cite{yaskawa2021} được trình bày trên Hình~\ref{fig:mh900_ban_ve} và hai bảng tổng hợp Bảng~\ref{tab:thong_so_chung} và Bảng~\ref{tab:thong_so_khop}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{P1_02_BanVe_KichThuoc.png}
+    \caption{Bản vẽ kích thước và vùng làm việc của MH900 \cite{yaskawa2021}}
+    \label{fig:mh900_ban_ve}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \caption{Thông số kỹ thuật chung của Yaskawa MH900 \cite{yaskawa2021}}
+    \label{tab:thong_so_chung}
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X c c}
+        \toprule
+        \textbf{Thông số} & \textbf{Đơn vị} & \textbf{Giá trị} \\
+        \midrule
+        Số trục điều khiển & trục & 6 \\
+        Tải trọng nâng tối đa (\textit{Maximum payload}) & kg & 900 \\
+        Độ lặp lại vị trí (\textit{Repeatability}) & mm & $\pm 0.5$ \\
+        Tầm với ngang tối đa (\textit{Horizontal reach}) & mm & 4683 \\
+        Tầm với đứng tối đa (\textit{Vertical reach}) & mm & 6209 \\
+        Khối lượng bản thân robot (\textit{Weight}) & kg & 10000 \\
+        Nguồn điện yêu cầu & --- & 3 pha, 208 VAC, 50/60 Hz \\
+        Công suất định mức & kVA & 35 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \caption{Giới hạn chuyển động và mô-men các khớp \cite{yaskawa2021}}
+    \label{tab:thong_so_khop}
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabularx}{\textwidth}{c >{\raggedright\arraybackslash}X c c c c}
+        \toprule
+        \textbf{Khớp} & \textbf{Tên trục} & \textbf{Góc ($^{\circ}$)} & \textbf{V.tốc ($^{\circ}$/s)} & \textbf{M.men (N$\cdot$m)} & \textbf{Q.tính ($\text{kg}\cdot\text{m}^2$)} \\
+        \midrule
+        1 & S (Swivel Base) & $\pm 165$    & 45 & ---   & --- \\
+        2 & L (Lower Arm)   & $-60 / +100$ & 30 & ---   & --- \\
+        3 & U (Upper Arm)   & $-130 / +35$ & 30 & ---   & --- \\
+        4 & R (Arm Roll)    & $\pm 360$    & 36 & 14700 & 3000 \\
+        5 & B (Wrist Bend)  & $\pm 120$    & 37 & 14700 & 3000 \\
+        6 & T (Tool Flange) & $\pm 360$    & 70 & 4900  & 2200 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection*{Kết luận chương}
+Chương 1 đã làm rõ ứng dụng công nghiệp, kết cấu cơ khí 6 khớp quay với cổ tay cầu đồng quy tại P-POINT và đầy đủ các thông số kỹ thuật chuẩn của robot Yaskawa MH900, làm cơ sở cho việc xây dựng mô hình động học ở các chương tiếp theo.
+
+\newpage
+
+% ==================== CHƯƠNG 2 ====================
+\section{ĐỘNG HỌC THUẬN VỊ TRÍ VÀ GIAO DIỆN MÔ PHỎNG}
+
+\subsection{Cơ sở lý thuyết Denavit–Hartenberg}
+Bài toán động học thuận vị trí (FK) nhằm xác định vị trí $(X, Y, Z)$ và hướng (ma trận quay $R$ hoặc 3 góc Euler) của hệ trục mặt bích $\{6\}$ so với hệ trục gốc cố định $\{0\}$ khi biết bộ 6 góc khớp $Q = [q_1, q_2, q_3, q_4, q_5, q_6]^T$.
+
+Theo quy tắc Denavit–Hartenberg chuẩn \cite{craig2005, siciliano2009}, phép chuyển đổi từ hệ trục $\{i-1\}$ sang hệ trục $\{i\}$ được mô tả bằng bốn tham số $(\theta_i, d_i, a_i, \alpha_i)$ thông qua ma trận biến đổi thuần nhất:
+\begin{equation}
+\begin{aligned}
+    A_i &= \text{Rot}(Z,\theta_i)\,\text{Trans}(Z,d_i)\,\text{Trans}(X,a_i)\,\text{Rot}(X,\alpha_i) \\
+        &= \begin{bmatrix}
+        c\theta_i & -s\theta_i c\alpha_i & s\theta_i s\alpha_i & a_i c\theta_i \\
+        s\theta_i &  c\theta_i c\alpha_i & -c\theta_i s\alpha_i & a_i s\theta_i \\
+        0         &  s\alpha_i           &  c\alpha_i           & d_i \\
+        0         &  0                   &  0                   & 1
+    \end{bmatrix}
+\end{aligned}
+\end{equation}
+với $c\theta_i = \cos\theta_i$, $s\theta_i = \sin\theta_i$, $c\alpha_i = \cos\alpha_i$, $s\alpha_i = \sin\alpha_i$.
+
+\subsection{Hệ trục tọa độ và bảng tham số D-H}
+Dựa trên bản vẽ kích thước ở Hình~\ref{fig:mh900_ban_ve}, ta xác định 6 kích thước động học (đơn vị $\text{mm}$):
+\[
+    d_1 = 1300,\quad a_1 = 500,\quad a_2 = 1700,\quad a_3 = 350,\quad d_4 = 2480,\quad d_6 = 440.
+\]
+Cách bố trí các hệ trục tọa độ $\{0\} \dots \{6\}$, đánh số 6 khớp quay và nối màu các khâu ở tư thế chuẩn Zero ($Q = [0,0,0,0,0,0]^T$) được minh họa trực quan trên Hình~\ref{fig:dh_diagram}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{P2_02_SoDo_DH_Ghep3D.png}
+    \caption{Sơ đồ khâu, khớp và hệ trục tọa độ D-H của MH900}
+    \label{fig:dh_diagram}
+\end{figure}
+
+Bảng tham số D-H chuẩn của robot Yaskawa MH900 được tổng hợp trong Bảng~\ref{tab:dh_mh900}. Lưu ý tại khâu 2, biến góc khớp có dạng $\theta_2 = q_2 - \pi/2$ vì ở tư thế chuẩn Zero ($q_2 = 0^{\circ}$), cánh tay dưới $a_2 = 1700\text{ mm}$ dựng thẳng đứng hướng lên (lệch $90^{\circ}$ so với trục $X_1$ nằm ngang).
+
+\begin{table}[H]
+    \centering
+    \caption{Bảng tham số D-H chuẩn của Yaskawa MH900}
+    \label{tab:dh_mh900}
+    \begin{tabularx}{\textwidth}{c >{\centering\arraybackslash}X >{\centering\arraybackslash}X >{\centering\arraybackslash}X >{\centering\arraybackslash}X}
+        \toprule
+        \textbf{Khâu $i$} & \textbf{$\theta_i$ (rad)} & \textbf{$d_i$ (mm)} & \textbf{$a_i$ (mm)} & \textbf{$\alpha_i$ (rad)} \\
+        \midrule
+        1 & $q_1$             & 1300 & 500  & $-\pi/2$ \\
+        2 & $q_2 - \pi/2$     & 0    & 1700 & $0$ \\
+        3 & $q_3$             & 0    & 350  & $-\pi/2$ \\
+        4 & $q_4$             & 2480 & 0    & $+\pi/2$ \\
+        5 & $q_5$             & 0    & 0    & $-\pi/2$ \\
+        6 & $q_6$             & 440  & 0    & $0$ \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Ma trận \texorpdfstring{$^0T_6$}{0T6} và góc Euler}
+Nhân liên tiếp 6 ma trận chuyển đổi từng khâu ta thu được ma trận biến đổi thuần nhất tổng hợp:
+\begin{equation}
+    ^0T_6 = A_1(q_1)\,A_2(q_2)\,A_3(q_3)\,A_4(q_4)\,A_5(q_5)\,A_6(q_6) =
+    \begin{bmatrix}
+        r_{11} & r_{12} & r_{13} & p_x \\
+        r_{21} & r_{22} & r_{23} & p_y \\
+        r_{31} & r_{32} & r_{33} & p_z \\
+        0      & 0      & 0      & 1
+    \end{bmatrix}
+    = \begin{bmatrix} R & p \\ 0_{1\times 3} & 1 \end{bmatrix}
+\end{equation}
+Trong đó $p = [p_x, p_y, p_z]^T$ là tọa độ mặt bích khâu cuối trong hệ gốc $\{0\}$. Ba góc hướng Euler theo quy ước Z--Y--X (\textit{Yaw -- Pitch -- Roll}) được xác định từ ma trận quay $R$:
+\begin{equation}
+\begin{aligned}
+    \text{pitch} &= \text{atan2}\!\left(-r_{31},\ \sqrt{r_{11}^2 + r_{21}^2}\right), \\
+    \text{yaw}   &= \text{atan2}\!\left(\frac{r_{21}}{\cos(\text{pitch})},\ \frac{r_{11}}{\cos(\text{pitch})}\right), \\
+    \text{roll}  &= \text{atan2}\!\left(\frac{r_{32}}{\cos(\text{pitch})},\ \frac{r_{33}}{\cos(\text{pitch})}\right)
+\end{aligned}
+\end{equation}
+\textbf{Kiểm chứng tại tư thế chuẩn Zero} ($Q = [0,0,0,0,0,0]^T$):
+\begin{align*}
+    p_x &= a_1 + d_4 + d_6 = 500 + 2480 + 440 = 3420\text{ mm}, \\
+    p_y &= 0\text{ mm}, \\
+    p_z &= d_1 + a_2 + a_3 = 1300 + 1700 + 350 = 3350\text{ mm}.
+\end{align*}
+
+\subsection{Chương trình MATLAB và giao diện 3D}
+Nhóm xây dựng hàm lõi \texttt{calc\_FK\_MH900.m} để tính $^0T_6$, lưu các ma trận trung gian $^0T_1 \dots ^0T_6$, vị trí \texttt{pos} và góc hướng \texttt{rpy\_deg}. Trên nền hàm này, giao diện \texttt{MH900\_FK\_App.m} được thiết kế bằng \texttt{uifigure} gồm 6 thanh trượt/ô nhập số tuân thủ giới hạn khớp, nút \textit{Reset} về Zero, bảng hiển thị ma trận $^0T_6$, bảng tọa độ/góc Euler và đồ thị khung dây 3D kèm hệ trục công cụ.
+
+\begin{lstlisting}[caption={Hàm tính động học thuận \texttt{calc\_FK\_MH900.m}}]
+function [T06, T_all, pos, rpy_deg] = calc_FK_MH900(q_deg)
+    q = deg2rad(q_deg);
+    d1 = 1300; a1 = 500; a2 = 1700; a3 = 350; d4 = 2480; d6 = 440;
+    DH = [q(1), d1, a1, -pi/2;
+          q(2)-pi/2, 0, a2, 0;
+          q(3), 0, a3, -pi/2;
+          q(4), d4, 0, pi/2;
+          q(5), 0, 0, -pi/2;
+          q(6), d6, 0, 0];
+    T_curr = eye(4);
+    T_all = cell(1, 6);
+    for i = 1:6
+        th = DH(i,1); d = DH(i,2); a = DH(i,3); al = DH(i,4);
+        Ti = [cos(th), -sin(th)*cos(al),  sin(th)*sin(al), a*cos(th);
+              sin(th),  cos(th)*cos(al), -cos(th)*sin(al), a*sin(th);
+              0,        sin(al),          cos(al),         d;
+              0,        0,                0,               1];
+        T_curr = T_curr * Ti;
+        T_all{i} = T_curr;
+    end
+    T06 = T_curr;
+    pos = T06(1:3, 4);
+    R = T06(1:3, 1:3);
+    pitch = atan2(-R(3,1), sqrt(R(1,1)^2 + R(2,1)^2));
+    if abs(cos(pitch)) > 1e-6
+        yaw  = atan2(R(2,1)/cos(pitch), R(1,1)/cos(pitch));
+        roll = atan2(R(3,2)/cos(pitch), R(3,3)/cos(pitch));
+    else
+        yaw = 0; roll = atan2(R(1,2), R(2,2));
+    end
+    rpy_deg = rad2deg([roll; pitch; yaw]);
+end
+\end{lstlisting}
+
+Kết quả chạy giao diện \texttt{MH900\_FK\_App} tại tư thế Zero và một cấu hình làm việc bất kỳ được thể hiện trên Hình~\ref{fig:fk_app_zero} và Hình~\ref{fig:fk_app_batky}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{P2_03_FK_App_Zero.png}
+    \caption{Giao diện động học thuận tại tư thế Zero}
+    \label{fig:fk_app_zero}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{P2_04_FK_App_BatKy.png}
+    \caption{Giao diện động học thuận tại cấu hình bất kỳ}
+    \label{fig:fk_app_batky}
+\end{figure}
+
+\subsection*{Kết luận chương}
+Chương 2 đã xây dựng chính xác bảng tham số D-H chuẩn, thiết lập các ma trận biến đổi thuần nhất, hoàn thiện chương trình \texttt{calc\_FK\_MH900.m} và giao diện trực quan 3D \texttt{MH900\_FK\_App.m}. Kết quả tại tư thế Zero khớp tuyệt đối với kích thước hình học trong tài liệu hãng.
+
+\newpage
+
+% ==================== CHƯƠNG 3 ====================
+\section{MA TRẬN JACOBI HÌNH HỌC \texorpdfstring{$J_H$}{JH}}
+
+\subsection{Cơ sở lý thuyết}
+Ma trận Jacobi hình học $J_H(Q) \in \mathbb{R}^{6\times 6}$ biểu diễn mối quan hệ tuyến tính tức thời giữa vector vận tốc góc khớp $\dot{Q} \in \mathbb{R}^6$ ($\text{rad/s}$) và vector vận tốc tổng hợp (dài + góc) của khâu thao tác cuối $\dot{X} = [v_x, v_y, v_z, \omega_x, \omega_y, \omega_z]^T$:
+\begin{equation}
+    \dot{X} = J_H(Q)\,\dot{Q}
+\end{equation}
+Do toàn bộ 6 khớp của Yaskawa MH900 đều là khớp quay, cột thứ $i$ ($i = 1, \dots, 6$) của $J_H$ được xác định bởi:
+\begin{equation}
+    J_{H(:,i)} = \begin{bmatrix} J_{vi} \\ J_{\omega i} \end{bmatrix} = \begin{bmatrix} z_{i-1} \times (p_6 - p_{i-1}) \\ z_{i-1} \end{bmatrix}
+\end{equation}
+Trong đó:
+\begin{itemize}
+    \item $z_{i-1}$ là vector đơn vị dọc theo trục quay của khớp $i$ (với $i=1$: $z_0 = [0,0,1]^T$; với $i=2\dots 6$: cột 3 của ma trận $^0T_{i-1}$).
+    \item $p_{i-1}$ là tọa độ gốc của khớp $i$ (với $i=1$: $p_0 = [0,0,0]^T$; với $i=2\dots 6$: cột 4 của $^0T_{i-1}$).
+    \item $p_6$ là tọa độ tâm mặt bích khâu cuối (cột 4 của $^0T_6$).
+\end{itemize}
+Khi $\det(J_H) = 0$, robot rơi vào \textbf{cấu hình kỳ dị} (mất ít nhất một bậc tự do điều khiển độc lập).
+
+\subsection{Chương trình MATLAB và kết quả kiểm thử}
+Hàm \texttt{calc\_Jacobian\_MH900.m} tái sử dụng trực tiếp đầu ra \texttt{T06} và \texttt{T\_all} của \texttt{calc\_FK\_MH900.m} để lắp ghép $J_H$, tính định thức \texttt{det\_J} và vận tốc khâu cuối \texttt{v\_end}.
+
+\begin{lstlisting}[caption={Hàm tính ma trận Jacobi hình học \texttt{calc\_Jacobian\_MH900.m}}]
+function [JH, det_J, v_end] = calc_Jacobian_MH900(q_deg, q_dot_deg)
+    if nargin < 2, q_dot_deg = zeros(6, 1); end
+    [T06, T_all] = calc_FK_MH900(q_deg);
+    z = zeros(3, 6); p = zeros(3, 6);
+    z(:, 1) = [0; 0; 1]; p(:, 1) = [0; 0; 0];
+    for i = 2:6
+        z(:, i) = T_all{i-1}(1:3, 3);
+        p(:, i) = T_all{i-1}(1:3, 4);
+    end
+    p6 = T06(1:3, 4);
+    JH = zeros(6, 6);
+    for i = 1:6
+        JH(1:3, i) = cross(z(:, i), p6 - p(:, i));
+        JH(4:6, i) = z(:, i);
+    end
+    det_J = det(JH);
+    v_end = JH * deg2rad(q_dot_deg(:));
+end
+\end{lstlisting}
+
+Kết quả kiểm thử trên \texttt{test\_Part3\_Jacobian.m} được trình bày trên Hình~\ref{fig:jacobi_kq}:
+\begin{itemize}
+    \item Tại tư thế chuẩn Zero ($q = [0,0,0,0,0,0]^T$): $\det(J_H) \approx -6.40 \times 10^{-7} \approx 0$. Đây là \textbf{cấu hình kỳ dị cổ tay} vì khi $q_5 = 0^{\circ}$, trục quay khớp 4 (R) và trục quay khớp 6 (T) thẳng hàng nhau.
+    \item Tại cấu hình làm việc $q = [30, -20, -45, 15, 40, -60]^{\circ}$: $\det(J_H) = -1.0689 \times 10^9 \neq 0$, robot hoàn toàn không kỳ dị. Khi kiểm chứng chéo với ma trận Jacobi tính bằng sai phân hữu hạn trung tâm ($\varepsilon = 10^{-6}\text{ rad}$), sai số tuyệt đối lớn nhất giữa hai phương pháp chỉ là $2.71 \times 10^{-7}$.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{P3_01_Jacobi_KetQua.png}
+    \caption{Kết quả kiểm thử ma trận Jacobi trên Command Window}
+    \label{fig:jacobi_kq}
+\end{figure}
+
+\subsection*{Kết luận chương}
+Chương 3 đã thiết lập thành công công thức và chương trình tính ma trận Jacobi hình học $J_H$ ($6\times 6$) cho Yaskawa MH900, phát hiện chính xác cấu hình kỳ dị cổ tay tại $q_5 = 0^{\circ}$ và kiểm chứng độ chính xác của thuật toán.
+
+\newpage
+
+% ==================== CHƯƠNG 4 ====================
+\section{ĐỘNG HỌC ĐẢO VỊ TRÍ}
+
+\subsection{Phương pháp phân ly Pieper}
+Bài toán động học đảo (IK) tìm tất cả các bộ góc khớp $Q = [q_1, \dots, q_6]^T$ thỏa mãn giới hạn vật lý của robot để khâu cuối đạt được tư thế đích $^0T_6$ cho trước. Do Yaskawa MH900 có cổ tay cầu (3 trục $J_4, J_5, J_6$ giao nhau tại P-POINT), ta áp dụng phương pháp phân ly biến Pieper \cite{craig2005, siciliano2009} chia bài toán thành 3 bước:
+
+\begin{enumerate}
+    \item \textbf{Bước 1 -- Xác định tâm cổ tay cầu $p_w$:}
+    \begin{equation}
+        p_w = \begin{bmatrix} x_w \\ y_w \\ z_w \end{bmatrix} = p_6 - d_6 \cdot R_{06}(:,3)
+    \end{equation}
+
+    \item \textbf{Bước 2 -- Giải bài toán vị trí ($q_1, q_2, q_3$):}
+    \begin{itemize}
+        \item $q_1$ có 2 nhánh (hướng thuận và quay ngược $180^{\circ}$):
+        \begin{align*}
+            q_1 &\in \left\{\text{atan2}(y_w, x_w),\ \text{atan2}(-y_w, -x_w)\right\}, \\
+            r   &= \pm\sqrt{x_w^2 + y_w^2} - a_1,\quad s = z_w - d_1.
+        \end{align*}
+        \item Đặt $L_{34} = \sqrt{a_3^2 + d_4^2}$, $\phi_3 = \text{atan2}(d_4, a_3)$ và áp dụng định lý cosin:
+        \begin{equation}
+            D = \frac{r^2 + s^2 - a_2^2 - a_3^2 - d_4^2}{2 a_2 L_{34}}
+        \end{equation}
+        Nếu $|D| > 1$ thì điểm mục tiêu nằm ngoài tầm với. Nếu $|D| \le 1$, tồn tại 2 nhánh khuỷu tay (trên/dưới):
+        \[
+            q_3 = -\phi_3 \pm \text{atan2}\!\left(\sqrt{1 - D^2},\ D\right).
+        \]
+        \item Góc khớp 2 tương ứng với từng cặp $(q_1, q_3)$ là:
+        \begin{align*}
+            A &= a_2 + a_3\cos q_3 - d_4\sin q_3,\quad B = a_3\sin q_3 + d_4\cos q_3, \\
+            q_2 &= \text{atan2}(Ar - Bs,\ As + Br).
+        \end{align*}
+    \end{itemize}
+
+    \item \textbf{Bước 3 -- Giải bài toán hướng ($q_4, q_5, q_6$):}
+    Từ $q_1, q_2, q_3$ tính được $^0R_3$, suy ra ma trận xoay của cụm cổ tay:
+    \begin{equation}
+        ^3R_6 = (^0R_3)^T R_{06}
+    \end{equation}
+    Khi $\sqrt{r_{13}^2 + r_{23}^2} > 10^{-6}$, tồn tại 2 nhánh lật cổ tay ($\sin q_5 > 0$ và $\sin q_5 < 0$):
+    \[
+        \begin{cases}
+            q_5 = \text{atan2}\!\left(\pm\sqrt{r_{13}^2 + r_{23}^2},\ r_{33}\right),\\
+            q_4 = \text{atan2}(\mp r_{23},\ \mp r_{13}),\\
+            q_6 = \text{atan2}(\mp r_{32},\ \pm r_{31}).
+        \end{cases}
+    \]
+    Khi cổ tay rơi vào kỳ dị ($\sin q_5 \approx 0$), ta chọn $q_4 = 0$ và xác định $q_6 = \text{atan2}(r_{21}, r_{11})$ (khi $r_{33} > 0$, $q_5 = 0$) hoặc $q_6 = \text{atan2}(r_{21}, -r_{11})$ (khi $r_{33} < 0$, $q_5 = \pi$).
+\end{enumerate}
+
+Tổng hợp cả 3 bước cho tối đa $2 \times 2 \times 2 = 8$ bộ nghiệm hình học. Sau đó, toàn bộ nghiệm được chuẩn hóa về $[-180^{\circ}, 180^{\circ}]$ và lọc theo đúng giới hạn góc của MH900 ở Bảng~\ref{tab:thong_so_khop}.
+
+\subsection{Kết quả kiểm chứng chéo IK \texorpdfstring{$\rightarrow$}{->} FK}
+Thuật toán được cài đặt trong \texttt{calc\_IK\_MH900.m} và kiểm thử qua \texttt{test\_Part4\_IK.m} với cấu hình đầu vào $q_{\text{input}} = [35, -25, -40, 50, 60, -80]^{\circ}$ (Hình~\ref{fig:ik_kq}). Khi thay từng bộ nghiệm hợp lệ tìm được quay trở lại hàm động học thuận \texttt{calc\_FK\_MH900.m}:
+\begin{itemize}
+    \item \textbf{Sai số vị trí:} $\|\Delta p\| \sim 10^{-12}\text{ mm}$.
+    \item \textbf{Sai số hướng (chuẩn Frobenius):} $\|\Delta R\|_F \sim 10^{-15}$.
+\end{itemize}
+Kết quả này khẳng định thuật toán giải động học đảo hoàn toàn chính xác về mặt giải tích và số học.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{P4_01_IK_KiemChung.png}
+    \caption{Kết quả kiểm chứng chéo bài toán động học đảo}
+    \label{fig:ik_kq}
+\end{figure}
+
+\subsection*{Kết luận chương}
+Chương 4 đã xây dựng hoàn chỉnh nghiệm giải tích cho bài toán động học đảo của robot Yaskawa MH900 (tối đa 8 nghiệm), xử lý được cả trường hợp kỳ dị cổ tay và lọc nghiệm theo giới hạn khớp thực tế. Sai số kiểm chứng chéo IK$\rightarrow$FK tiệm cận sai số làm tròn máy tính.
+
+\newpage
+
+% ==================== CHƯƠNG 5 ====================
+\section{QUY HOẠCH QUỸ ĐẠO ĐA THỨC BẬC 3}
+
+\subsection{Cơ sở lý thuyết}
+Để từng khớp chuyển động êm từ vị trí ban đầu $q_0$ đến vị trí đích $q_f$ trong khoảng thời gian $t_f$ với vận tốc đầu và cuối bằng $0$, ta cần thỏa mãn 4 điều kiện biên:
+\[
+    q(0) = q_0,\quad q(t_f) = q_f,\quad \dot{q}(0) = 0,\quad \dot{q}(t_f) = 0.
+\]
+Đa thức bậc 3 có đúng 4 hệ số nên được lựa chọn:
+\begin{equation}
+    q(t) = a_0 + a_1 t + a_2 t^2 + a_3 t^3,\quad
+    \dot{q}(t) = a_1 + 2a_2 t + 3a_3 t^2,\quad
+    \ddot{q}(t) = 2a_2 + 6a_3 t
+\end{equation}
+Thay 4 điều kiện biên vào ta xác định được các hệ số đa thức cho từng khớp $i$:
+\begin{equation}
+    a_0 = q_{0i},\quad a_1 = 0,\quad a_2 = \frac{3(q_{fi} - q_{0i})}{t_f^2},\quad a_3 = -\frac{2(q_{fi} - q_{0i})}{t_f^3}
+\end{equation}
+
+\subsection{Tính toán hệ số quỹ đạo}
+Trong \texttt{test\_Part5\_Trajectory.m}, nhóm chọn 2 tư thế làm việc $T_A$ (điểm gắp phôi bên phải) và $T_B$ (điểm thả phôi bên trái) nằm trong vùng làm việc của MH900, sau đó giải động học đảo để chọn cặp nghiệm có tổng góc dịch chuyển nhỏ nhất:
+\begin{itemize}
+    \item $q_0 = [-30.00,\ 35.00,\ -55.00,\ -180.00,\ 70.00,\ -150.00]^{\circ}$
+    \item $q_f = [40.00,\ 25.00,\ -45.00,\ -160.00,\ 60.00,\ -225.00]^{\circ}$
+\end{itemize}
+Với tổng thời gian $t_f = 5.0\text{ s}$ và bước lấy mẫu $\Delta t = 0.01\text{ s}$ ($501$ mẫu thời gian), các hệ số đa thức bậc 3 và kiểm tra giới hạn vận tốc cực đại của 6 khớp được tổng hợp trong Bảng~\ref{tab:he_so_bac3} và Bảng~\ref{tab:kiem_tra_vmax}.
+
+\begin{table}[H]
+    \centering
+    \caption{Hệ số đa thức bậc 3 của 6 khớp ($t_f = 5.0\text{ s}$)}
+    \label{tab:he_so_bac3}
+    \setlength{\tabcolsep}{10pt}
+    \begin{tabular}{c c c c c c c}
+        \toprule
+        \textbf{Khớp} & $q_0$ ($^{\circ}$) & $q_f$ ($^{\circ}$) & $a_0$ & $a_1$ & $a_2$ & $a_3$ \\
+        \midrule
+        1 (S) & $-30.00$ & $40.00$   & $-30.00$ & $0$ & $8.40$  & $-1.12$ \\
+        2 (L) & $35.00$  & $25.00$   & $35.00$  & $0$ & $-1.20$ & $0.16$ \\
+        3 (U) & $-55.00$ & $-45.00$  & $-55.00$ & $0$ & $1.20$  & $-0.16$ \\
+        4 (R) & $-180.00$& $-160.00$ & $-180.00$& $0$ & $2.40$  & $-0.32$ \\
+        5 (B) & $70.00$  & $60.00$   & $70.00$  & $0$ & $-1.20$ & $0.16$ \\
+        6 (T) & $-150.00$& $-225.00$ & $-150.00$& $0$ & $-9.00$ & $1.20$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \caption{Kiểm tra vận tốc cực đại từng khớp}
+    \label{tab:kiem_tra_vmax}
+    \setlength{\tabcolsep}{14pt}
+    \begin{tabular}{c c c c}
+        \toprule
+        \textbf{Khớp} & \textbf{$|\dot{q}|_{\max}$ ($^{\circ}$/s)} & \textbf{Giới hạn ($^{\circ}$/s)} & \textbf{Đánh giá} \\
+        \midrule
+        1 (S) & 21.00 & 45 & Đạt \\
+        2 (L) & 3.00  & 30 & Đạt \\
+        3 (U) & 3.00  & 30 & Đạt \\
+        4 (R) & 6.00  & 36 & Đạt \\
+        5 (B) & 3.00  & 37 & Đạt \\
+        6 (T) & 22.50 & 70 & Đạt \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Đồ thị quỹ đạo và dữ liệu xuất}
+Đồ thị góc khớp $q_i(t)$, vận tốc góc $\dot{q}_i(t)$ (dạng parabol đối xứng, bằng $0$ tại $t=0$ và $t=5\text{ s}$) và gia tốc góc $\ddot{q}_i(t)$ (dạng tuyến tính) được thể hiện trên Hình~\ref{fig:quydao_q_qd_qdd}. Quỹ đạo không gian 3D mượt của khâu thao tác cuối từ điểm $A$ đến điểm $B$ được trình bày trên Hình~\ref{fig:quydao_3d}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.96\textwidth]{P5_01_QuyDao_q_qd_qdd.png}
+    \caption{Đồ thị góc khớp, vận tốc và gia tốc 6 khớp}
+    \label{fig:quydao_q_qd_qdd}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.72\textwidth]{P5_02_QuyDao_3D_AB.png}
+    \caption{Quỹ đạo 3D đầu công cụ từ $A$ đến $B$}
+    \label{fig:quydao_3d}
+\end{figure}
+
+Cuối cùng, dữ liệu được đổi sang đơn vị radian và lưu vào tệp dữ liệu quỹ đạo \texttt{MH900\_Trajectory\_Simscape.mat} (gồm \texttt{time\_vec} $501\times 1$ và các ma trận \texttt{q\_rad}, \texttt{qd\_rad}, \texttt{qdd\_rad} kích thước $501\times 6$) để nạp vào Chương 6.
+
+\subsection*{Kết luận chương}
+Chương 5 đã thiết kế thành công quỹ đạo đa thức bậc 3 mượt cho cả 6 khớp trong $5.0\text{ s}$; toàn bộ vận tốc cực đại đều nhỏ hơn rất nhiều so với giới hạn của nhà sản xuất Yaskawa.
+
+\newpage
+
+% ==================== CHƯƠNG 6 ====================
+\section{MÔ PHỎNG ĐỘNG LỰC HỌC TRÊN SIMSCAPE MULTIBODY}
+
+\subsection{Phương trình động lực học ngược}
+Bài toán động lực học ngược (\textit{Inverse Dynamics}) xác định mô-men xoắn $\tau = [\tau_1, \dots, \tau_6]^T$ cần cấp cho 6 động cơ khớp để robot chuyển động bám đúng quỹ đạo mong muốn $q(t), \dot{q}(t), \ddot{q}(t)$ đã thiết kế ở Chương 5:
+\begin{equation}
+    \tau = H(q)\,\ddot{q} + V(q,\dot{q}) + G(q)
+\end{equation}
+trong đó $H(q)$ là ma trận quán tính, $V(q,\dot{q})$ là vector lực ly tâm và Coriolis, $G(q)$ là vector mô-men trọng trường.
+
+Mô hình vật lý chuẩn được định nghĩa trong tệp \texttt{MH900\_Group8.urdf} với tổng khối lượng đúng bằng thông số hãng ($10000\text{ kg}$), phân bổ chi tiết như trong Bảng~\ref{tab:khoi_luong_urdf}.
+
+\begin{table}[H]
+    \centering
+    \caption{Phân bổ khối lượng và vị trí khớp (URDF)}
+    \label{tab:khoi_luong_urdf}
+    \begin{tabularx}{\textwidth}{l c c >{\centering\arraybackslash}X}
+        \toprule
+        \textbf{Khâu (\textit{Link})} & \textbf{Khối lượng (kg)} & \textbf{Trục quay khớp} & \textbf{Vị trí tương đối \texttt{xyz} (m)} \\
+        \midrule
+        \texttt{base\_link} & 2500 & --- & --- \\
+        \texttt{link1} (J1) & 2200 & $[0,\ 0,\ 1]$ & $[0.00,\ 0,\ 0.00]$ \\
+        \texttt{link2} (J2) & 2300 & $[0,\ 1,\ 0]$ & $[0.50,\ 0,\ 1.30]$ \\
+        \texttt{link3} (J3) & 1200 & $[0,\ 1,\ 0]$ & $[0.00,\ 0,\ 1.70]$ \\
+        \texttt{link4} (J4) & 1300 & $[1,\ 0,\ 0]$ & $[0.00,\ 0,\ 0.35]$ \\
+        \texttt{link5} (J5) & 350  & $[0,\ 1,\ 0]$ & $[2.48,\ 0,\ 0.00]$ \\
+        \texttt{link6} (J6) & 150  & $[1,\ 0,\ 0]$ & $[0.00,\ 0,\ 0.00]$ \\
+        \midrule
+        \textbf{Tổng cộng} & \textbf{10000} & --- & --- \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Sơ đồ Simscape Multibody và CAD 3D}
+Script \texttt{build\_Simscape\_MH900.m} thực hiện tự động các bước:
+\begin{enumerate}
+    \item Nạp dữ liệu \texttt{MH900\_Trajectory\_Simscape.mat} và import \texttt{MH900\_Group8.urdf} bằng lệnh \texttt{smimport} tạo mô hình \texttt{MH900\_Dynamics.slx}.
+    \item Cấu hình cả 6 khối \texttt{Revolute Joint} (\texttt{joint1}--\texttt{joint6}) sang chế độ động lực học ngược: \textit{Torque = Automatically Computed}, \textit{Motion = Provided by Input}, bật cảm biến mô-men \textit{Actuator Torque} (\texttt{SenseTorqueForce = 'on'}).
+    \item Nối 6 khối \texttt{From Workspace} ($[t, q_i]$) qua 6 bộ lọc bậc 2 (\textit{Simulink-PS Converter}) tự tính đạo hàm $\dot{q}_i, \ddot{q}_i$ vào cổng \texttt{q} của từng khớp.
+    \item Thu 6 tín hiệu mô-men từ cổng \texttt{t} qua bộ chuyển đổi \textit{PS-Simulink Converter} ($\text{N}\cdot\text{m}$), gom vào khối \texttt{Mux} và xuất ra \texttt{Scope} cùng biến \texttt{tau\_sim} ($501\times 6$).
+\end{enumerate}
+
+Để mô hình hiển thị trực quan và chân thực, script \texttt{attach\_CAD\_MH900.m} gắn hình học CAD 3D thật (được tách từ tệp \texttt{MH900 ROBOT.stp}) vào 6/7 khâu (\texttt{base\_link}, \texttt{S-axis}, \texttt{Balancer}, \texttt{Link-A}, \texttt{L-axis}, cụm cổ tay \texttt{R--B--T}) với khối lượng hiển thị đặt bằng $0$ nhằm \textbf{giữ nguyên 100\% phần vật lý chuẩn của URDF}. Riêng vỏ ngoài khâu \texttt{link3} (U-axis) sử dụng khối cẳng tay xanh Yaskawa nối khít dài $2.50\text{ m}$ để tránh lỗi mặt B-Rep có sẵn trong tệp STEP gốc.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{P6_01_SoDo_Simulink.png}
+    \caption{Sơ đồ khối mô phỏng \texttt{MH900\_Dynamics.slx}}
+    \label{fig:simulink_bd}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.47\textwidth]{P6_02_Robot3D_AB_t0.png}\hfill
+    \includegraphics[width=0.47\textwidth]{P6_02_Robot3D_AB_t5.png}
+    \caption{Mô hình 3D MH900 tại $t = 0\text{ s}$ (trái) và $t = 5\text{ s}$ (phải)}
+    \label{fig:simscape_3d}
+\end{figure}
+
+\subsection{Kết quả mô-men xoắn và nhận xét}
+Mô phỏng chạy với bộ giải \texttt{ode23t} trong $5.0\text{ s}$ thu được biến \texttt{tau\_sim} ($501\times 6$). Đồ thị 6 mô-men xoắn động cơ theo thời gian được thể hiện trên Hình~\ref{fig:torque_part6} và tổng hợp giá trị cực đại trong Bảng~\ref{tab:ket_qua_tau}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{P6_03_DoThi_MomenXoan_tau.png}
+    \caption{Đồ thị mô-men xoắn 6 khớp (không tải)}
+    \label{fig:torque_part6}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \caption{Mô-men xoắn cực đại 6 khớp so với datasheet}
+    \label{tab:ket_qua_tau}
+    \begin{tabularx}{\textwidth}{c c >{\centering\arraybackslash}X >{\centering\arraybackslash}X}
+        \toprule
+        \textbf{Khớp} & \textbf{$|\tau|_{\max}$ (N$\cdot$m)} & \textbf{Giới hạn Datasheet (N$\cdot$m)} & \textbf{Đánh giá} \\
+        \midrule
+        Khớp 1 (S) & 5620.87  & Không ghi (---) & Hợp lý \\
+        Khớp 2 (L) & 63753.15 & Không ghi (---) & Lớn nhất (chịu trọng trường) \\
+        Khớp 3 (U) & 24162.88 & Không ghi (---) & Hợp lý \\
+        Khớp 4 (R) & 77.57    & 14700           & Đạt \\
+        Khớp 5 (B) & 54.54    & 14700           & Đạt \\
+        Khớp 6 (T) & 0.04     & 4900            & Đạt \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\textbf{Nhận xét vật lý:}
+\begin{itemize}
+    \item \textbf{Khớp 1 (S -- $5620.87\text{ N}\cdot\text{m}$):} Quay quanh trục đứng $Z_0$ nên trọng lực không sinh mô-men; đường cong mô-men giảm gần tuyến tính theo đúng quy luật gia tốc góc $\ddot{q}_1(t)$ của đa thức bậc 3.
+    \item \textbf{Khớp 2 (L -- $63753.15\text{ N}\cdot\text{m}$) và Khớp 3 (U -- $24162.88\text{ N}\cdot\text{m}$):} Có giá trị lớn nhất do phải nâng đỡ toàn bộ khối lượng hơn $5$ tấn của các khâu phía ngoài vươn xa theo phương ngang. Trên robot thực tế, Yaskawa trang bị thêm cơ cấu thanh song song và xi-lanh cân bằng lò xo nhằm triệt tiêu phần lớn mô-men trọng trường tĩnh này cho động cơ trục L.
+    \item \textbf{Ba khớp cổ tay R, B, T:} Trong điều kiện mô phỏng không tải, mô-men xoắn rất nhỏ ($77.57$, $54.54$ và $0.04\text{ N}\cdot\text{m}$), nhỏ hơn rất nhiều so với giới hạn cho phép của nhà sản xuất ($14700$, $14700$ và $4900\text{ N}\cdot\text{m}$).
+\end{itemize}
+
+\subsection*{Kết luận chương}
+Chương 6 đã xây dựng thành công mô hình Simscape Multibody tích hợp CAD 3D thật của robot Yaskawa MH900 và giải hoàn chỉnh bài toán động lực học ngược. Các đường cong mô-men xoắn thu được phù hợp hoàn toàn với bản chất cơ học của tay máy 6 bậc tự do.
+
+\newpage
+
+% ==================== KẾT LUẬN ====================
+\section*{KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN}
+\addcontentsline{toc}{section}{KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN}
+
+Qua quá trình nghiên cứu lý thuyết, lập trình và mô phỏng, đề tài \textbf{“Mô phỏng động học, quy hoạch quỹ đạo và phân tích động lực học robot công nghiệp Yaskawa MH900 (6-DOF)”} đã hoàn thành đầy đủ cả 6 nội dung theo yêu cầu của học phần Robot Công nghiệp:
+\begin{itemize}
+    \item Hệ thống hóa đầy đủ kết cấu cơ khí và thông số kỹ thuật chuẩn của Yaskawa MH900.
+    \item Thiết lập bảng D-H chuẩn, lập trình động học thuận và xây dựng giao diện trực quan \texttt{MH900\_FK\_App.m} cho kết quả chính xác tại tư thế Zero ($[3420,\ 0,\ 3350]\text{ mm}$).
+    \item Tính toán chính xác ma trận Jacobi hình học $J_H$ ($6\times 6$), xác định đúng điểm kỳ dị cổ tay tại $q_5 = 0^{\circ}$.
+    \item Giải thành công bài toán động học đảo bằng phương pháp phân ly biến Pieper với sai số kiểm chứng chéo đạt cỡ $10^{-12}\text{ mm}$ (vị trí) và $10^{-15}$ (hướng).
+    \item Quy hoạch quỹ đạo đa thức bậc 3 mượt trong $5.0\text{ s}$ với toàn bộ vận tốc cực đại đều nằm trong giới hạn cho phép của hãng.
+    \item Xây dựng mô hình Simscape Multibody gắn hình học CAD 3D thật và tính toán chính xác mô-men xoắn 6 khớp theo bài toán động lực học ngược.
+\end{itemize}
+
+\textbf{Hướng phát triển tiếp theo:} Đề tài có thể mở rộng theo hướng gắn thêm tải trọng thực tế ($900\text{ kg}$) vào khâu cuối để đánh giá đầy đủ mô-men xoắn khi mang tải cực đại, mô hình hóa cơ cấu cân bằng lò xo ở khớp L và thiết kế các bộ điều khiển bám quỹ đạo như PID hoặc Computed Torque Control (CTC) trên Simulink.
+
+\newpage
+
+% ==================== TÀI LIỆU THAM KHẢO ====================
+\section*{TÀI LIỆU THAM KHẢO}
+\addcontentsline{toc}{section}{TÀI LIỆU THAM KHẢO}
+\vspace{-1.0cm}
+
+\renewcommand{\refname}{}
+\begin{thebibliography}{9}
+    \bibitem{thucanh2026}
+    Nguyễn Phạm Thục Anh, \textit{Bài giảng học phần Robot Công nghiệp}. Trường Điện -- Điện tử, Đại học Bách khoa Hà Nội, 2026.
+
+    \bibitem{yaskawa2021}
+    Yaskawa America, Inc., \textit{Motoman MH900 Industrial Robot Datasheet (DS-924)}. Miamisburg, OH, USA, Feb. 2021.
+
+    \bibitem{craig2005}
+    J. J. Craig, \textit{Introduction to Robotics: Mechanics and Control}, 3rd ed. Upper Saddle River, NJ, USA: Pearson Prentice Hall, 2005.
+
+    \bibitem{siciliano2009}
+    B. Siciliano, L. Sciavicco, L. Villani, and G. Oriolo, \textit{Robotics: Modelling, Planning and Control}. London, UK: Springer, 2009.
+
+    \bibitem{mathworks2023}
+    The MathWorks, Inc., ``Simscape Multibody Documentation (R2023a),'' [Online]. Available: \url{https://www.mathworks.com/help/sm/}. [Accessed: Dec. 2026].
+\end{thebibliography}
+
+\end{document}
