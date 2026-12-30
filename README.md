@@ -81,6 +81,8 @@ Nó là một cánh tay robot công nghiệp cỡ rất lớn gồm **7 khối t
 ### 2.2. Bảng D-H: Tự lập hay lấy ở đâu? Tính từng con số kiểu gì?
 **Trả lời:** Bảng D-H là do **mình tự lập** dựa trên bản vẽ kích thước ở **trang 2 của `MH900.pdf`** và quy tắc **Denavit–Hartenberg chuẩn** (đã học trong slide Chương III).
 
+![Sơ đồ động học và hệ trục D-H Yaskawa MH900](MH900_DH_Diagram.png)
+
 Trên bản vẽ trang 2 `MH900.pdf`, đọc đúng 6 kích thước hình học (mm):
 * `d1 = 1300`: Khoảng cách thẳng đứng từ mặt sàn lên tâm khớp 2 (L).
 * `a1 = 500`: Khoảng cách nằm ngang từ trục đứng S (khớp 1) ra phía trước tới tâm khớp 2 (L).
